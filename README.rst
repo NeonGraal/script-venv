@@ -40,6 +40,7 @@ Features
 * Console or gui scripts can be auto registered from their package into a venv.
 * VEnvs can be per user (default), local (under the current directory) or in a relative directory.
 * VEnvs can be registered with requirements, and such venvs can be created as needed.
+* Use ``sv --verbose`` to see each script or pip command and its exit code.
 
 Installation
 ------------

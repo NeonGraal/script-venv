@@ -3,6 +3,7 @@
 """Virtual environment handling"""
 
 import os
+import shlex
 import sys
 from pathlib2 import Path
 from typing import Iterable, Dict  # noqa: F401
@@ -54,9 +55,10 @@ class VEnv(object):
                  config_path: str,
                  requirements: Iterable[str] | None = None,
                  prerequisites: Iterable[str] | None = None,
-                 location: str | None = None) -> None:
+                 location: str | None = None, *, verbose: bool = False) -> None:
         self.name = name
         self.deps = deps
+        self.verbose = verbose
         self.config_path = config_path
         self.requirements = set(requirements or [])
         self.prerequisites = set(prerequisites or [])
@@ -78,6 +80,15 @@ class VEnv(object):
         )
         return new_env
 
+    def _run(self, cmd: list[str]) -> int:
+        """Trace the command and status without capturing the child's streams."""
+        if self.verbose:
+            self.deps.echo("Running " + shlex.join(cmd))
+        result = self.deps.runner(cmd, env=self._run_env())
+        if self.verbose:
+            self.deps.echo("Exit code: %s" % result)
+        return result
+
     def run(self, cmd_name: str, *args: str) -> int:
         bin_path = self.abs_path / _bin
         cmd_path = bin_path / (cmd_name + _exe)
@@ -86,13 +97,13 @@ class VEnv(object):
         else:
             cmd = [str(bin_path / os.path.basename(sys.executable)), cmd_name]
 
-        return self.deps.runner(cmd + list(args), env=self._run_env())
+        return self._run(cmd + list(args))
 
     def install(self, *install_args: str):
         python_path = str(self.abs_path / _bin / os.path.basename(sys.executable))
         install_cmd = [python_path, '-m', 'pip', 'install'] + list(install_args)
 
-        return self.deps.runner(install_cmd, env=self._run_env())
+        return self._run(install_cmd)
 
     def create(self, clean: bool = False, update: bool = False) -> bool:
         if self.exists():

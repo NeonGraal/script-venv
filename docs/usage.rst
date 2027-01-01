@@ -11,6 +11,16 @@ or::
 
     sv [SV-OPTS] VENV COMMAND-LINE ...
 
+Use ``--verbose`` or ``-V`` before the script, command or venv to see what
+runs, including pip installs. For example::
+
+    sv --verbose Example.py "two words"
+
+Script Venv prints the command before it runs and the exit code afterwards.
+The child's standard output and error still go directly to their usual
+destinations. The command includes its arguments, so avoid verbose mode
+when passing secrets on the command line.
+
 
 List
 ====
