@@ -96,6 +96,13 @@ class TestVenvConfigVerbose(VenvConfigFixtures):
 
         assert config.verbose
 
+    def test_verbose_after_load(self, config_deps: Mock, config: VenvConfig):
+        config_read(config_deps, {self.CWD_sv_cfg: "[test]"})
+        config.load()
+        config.set_verbose()
+
+        assert config.venvs['test'].verbose
+
     def test_info_default(self, config_deps: Mock, config: VenvConfig):
         config.info("Test")
 

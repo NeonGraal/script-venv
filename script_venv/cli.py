@@ -16,7 +16,8 @@ _IGNORE_UNKNOWN = dict(ignore_unknown_options=True, )
 @click.version_option()
 @click.option('--config-search-path', '-S', type=click.STRING,
               help='Path to load .sv_cfg files from')
-@click.option('--verbose', '-V', is_flag=True, help="Show messages")
+@click.option('--verbose', '-V', is_flag=True,
+              help="Show messages, commands with arguments and exit codes")
 @click.pass_context
 def main(ctx, config_search_path: str, verbose: bool) -> None:
     """Console script for script_venv."""
