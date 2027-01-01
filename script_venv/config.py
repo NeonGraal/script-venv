@@ -91,7 +91,8 @@ class VenvConfig(object):
                 new_venv = VEnv(v, self.deps.venv_deps(), path,
                                 requirements=self._packages_section(config, v, _r),
                                 prerequisites=self._packages_section(config, v, _p),
-                                location=config.get(v, _l, fallback='')
+                                location=config.get(v, _l, fallback=''),
+                                verbose=self.verbose
                                 )
                 self._venvs.setdefault(v, new_venv)
 
@@ -103,7 +104,7 @@ class VenvConfig(object):
         for s in scripts:
             v = scripts[s] or s
             self._scripts[s] = v
-            new_venv = VEnv(v, self.deps.venv_deps(), path)
+            new_venv = VEnv(v, self.deps.venv_deps(), path, verbose=self.verbose)
             self._venvs.setdefault(v, new_venv)
 
     def _load_file(self, path: str):
@@ -163,6 +164,8 @@ class VenvConfig(object):
 
     def set_verbose(self):
         self._verbose = True
+        for venv in self._venvs.values():
+            venv.verbose = True
 
     def info(self, msg):
         if self._verbose:
@@ -187,7 +190,7 @@ class VenvConfig(object):
         venv = VEnv(name, self.deps.venv_deps(), config_path,
                     requirements=requirements,
                     prerequisites=self._packages_section(config, name, _p),
-                    location=venv_path)
+                    location=venv_path, verbose=self.verbose)
 
         for p, s in self.deps.scripts(venv, packages):
             self.deps.echo("Registering %s from %s into %s" % (s, p, name))
